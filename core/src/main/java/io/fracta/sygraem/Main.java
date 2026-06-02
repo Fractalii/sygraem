@@ -9,6 +9,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.Sprite;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureAtlas;
 import com.badlogic.gdx.math.Vector2;
 import com.badlogic.gdx.math.Vector3;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -20,11 +21,14 @@ import com.badlogic.gdx.scenes.scene2d.utils.SpriteDrawable;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import io.fracta.sygraem.cards.humans.KingArthur;
+import io.fracta.sygraem.cards.zommes.ZeNecromancer;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter implements InputProcessor {
     private SpriteBatch batch;
     private Texture image;
+    private Texture select;
     private Table table;
     private FitViewport extendViewport;
     private OrthographicCamera camera;
@@ -40,8 +44,10 @@ public class Main extends ApplicationAdapter implements InputProcessor {
     private TextButton turnEndButton;
     private TextButton getMoney;
     private TextButton getCards;
-    //private TextButton simulationButton1;
     private final Image cardImage = new Image();
+    private Skin skin;
+    private boolean gameStarted = false;
+    private Group selectScreen;
 
     @Override
     public void create() {
@@ -50,7 +56,7 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         camera.setToOrtho(false, 1920, 1080);
         //Gdx.input.setInputProcessor(this);
         image = new Texture("field.png");
-        table = new Table(this);
+        //table = new Table(this);
         extendViewport = new FitViewport(1920, 1080);
         stage = new Stage(extendViewport, batch);
         InputMultiplexer inputMultiplexer = new InputMultiplexer();
@@ -59,11 +65,95 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         Gdx.input.setInputProcessor(inputMultiplexer);
         //Label.LabelStyle style = new Label.LabelStyle();
         //style.font = new BitmapFont(Gdx.files.internal("ui/font.fnt"));
-        Skin skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+        skin = new Skin(Gdx.files.internal("ui/uiskin.json"));
+
+        //TextureAtlas ta = new TextureAtlas("ui/uiskin.pack");
+        //skin.addRegions(ta);
+
+        select = new Texture("select.png");
+
+        ImageButton zogmeButton = new ImageButton(new SpriteDrawable(new Sprite(new Texture("necromancer.png"))));
+        zogmeButton.setPosition(500, 500);
+        zogmeButton.setSize(200,200);
+
+        ImageButton humansButton = new ImageButton(new SpriteDrawable(new Sprite(new Texture("kingarthur.png"))));
+        humansButton.setPosition(1000, 500);
+        humansButton.setSize(200,200);
+
+        Label choose = new Label("Choose your leader wisely", skin);
+        choose.setPosition(620, 800);
+        choose.setFontScale(3);
+
+        zogmeButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent e, float x, float y) {
+                leaderSelected(new ZeNecromancer(), new KingArthur());
+            }
+        });
+
+        humansButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent e, float x, float y) {
+                leaderSelected(new KingArthur(), new ZeNecromancer());
+            }
+        });
+
+        selectScreen = new Group();
+        selectScreen.addActor(zogmeButton);
+        selectScreen.addActor(humansButton);
+        selectScreen.addActor(choose);
+
+        stage.addActor(selectScreen);
+
+    }
+
+    @Override
+    public void render() {
+        //ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
+        extendViewport.apply();
+        //batch.setProjectionMatrix(camera.combined);
+        batch.begin();
+        batch.draw(image, 0, 0);
+        if (!gameStarted)
+            batch.draw(select,0,0);
+        if (table != null)
+            table.RenderCards(batch);
+        batch.end();
+        stage.act();
+        stage.draw();
+    }
+
+    @Override
+    public void dispose() {
+        batch.dispose();
+        image.dispose();
+        select.dispose();
+        if (table != null)
+            table.dispose();
+        stage.dispose();
+    }
+
+    public void youLoose() {
+        winScreen.setText("YOU LOST");
+    }
+    public void youWin() {
+        winScreen.setText("YOU WON");
+    }
+    public void set1Resource(int res) {
+        resource1.setText(res);
+    }
+    public void set2Resource(int res) {
+        resource2.setText(res);
+    }
+    public void leaderSelected(Leader leader1, Leader leader2) {
+        selectScreen.setVisible(false);
+
+        table = new Table(this, leader1, leader2);
         resource1 = new Label(String.valueOf(table.getPlayer1Money()),skin);
         resource1.setPosition(50,200);
         resource2 = new Label(String.valueOf(table.getPlayer2Money()),skin);
         resource2.setPosition(50,1036);
+
         cardName = new Label("",skin);
         cardDescription = new Label("", skin);
         winScreen = new Label("",skin);
@@ -81,13 +171,17 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         attack.setPosition(0, 270);
         health = new Label("health: ",skin);
         health.setPosition(0, 240);
+
         turnEndButton = new TextButton("End Turn", skin);
+
         getMoney = new TextButton("Get Money", skin);
         getMoney.setVisible(false);
         getCards = new TextButton("Get Cards", skin);
         getCards.setVisible(false);
+
         //simulationButton1 = new TextButton("Start Simulation", skin);
         cardImage.setSize(150,200);
+
         Group group = new Group();
         group.addActor(cardName);
         group.addActor(cost);
@@ -98,9 +192,11 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         //group.addActor(turnEndButton);
         //group.setScale(0.02f, 0.02f);
         group.setPosition(1600,500);
+
         turnEndButton.setPosition(1600, 300);
         getMoney.setPosition(1600, 250);
         getCards.setPosition(1600, 200);
+
         //simulationButton1.setPosition(1600, 350);
         turnEndButton.addListener(new ClickListener() {
             @Override
@@ -141,9 +237,9 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         //simulationButton1.addListener(new ClickListener() {
         //    @Override
         //    public void clicked(InputEvent e, float x, float y) {
-                //table.blockInput();
-                //table.Simulate1();
-                //table.unlockInput();
+        //table.blockInput();
+        //table.Simulate1();
+        //table.unlockInput();
         //    }
         //});
         stage.addActor(winScreen);
@@ -156,40 +252,7 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         //stage.addActor(simulationButton1);
         //Label cardName = new Label("ЯРТА", new Skin("ui/uiskin.json"));
         //stage.addActor(cardName);
-    }
-
-    @Override
-    public void render() {
-        //ScreenUtils.clear(0.15f, 0.15f, 0.2f, 1f);
-        extendViewport.apply();
-        //batch.setProjectionMatrix(camera.combined);
-        batch.begin();
-        batch.draw(image, 0, 0);
-        table.RenderCards(batch);
-        batch.end();
-        stage.act();
-        stage.draw();
-    }
-
-    @Override
-    public void dispose() {
-        batch.dispose();
-        image.dispose();
-        table.dispose();
-        stage.dispose();
-    }
-
-    public void youLoose() {
-        winScreen.setText("YOU LOST");
-    }
-    public void youWin() {
-        winScreen.setText("YOU WON");
-    }
-    public void set1Resource(int res) {
-        resource1.setText(res);
-    }
-    public void set2Resource(int res) {
-        resource2.setText(res);
+        gameStarted = true;
     }
 
     @Override
@@ -219,33 +282,36 @@ public class Main extends ApplicationAdapter implements InputProcessor {
 
     @Override
     public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        Vector3 touchPos = new Vector3(screenX, screenY, 0);
-        camera.unproject(touchPos);
-        Vector2 touch = new Vector2(touchPos.x, touchPos.y);
-        Card selectedCard = table.lookCard(touch);
-        if (selectedCard != null) {
-            //System.out.println(selectedCard.getName());
-            cardImage.setDrawable(new SpriteDrawable(new Sprite(selectedCard.getImage())));
-            cardName.setText(selectedCard.getName());
-            cardDescription.setText(selectedCard.getDescription());
-            if (selectedCard instanceof PlayableCard)
-                cost.setText("price: " + ((PlayableCard)selectedCard).getPrice());
-            else
-                cost.setText("");
-            if (selectedCard instanceof UnitCard)
-                attack.setText("attack: " + ((UnitCard)selectedCard).getAttack());
-            else
-                attack.setText("");
-            if (selectedCard instanceof IAlive)
-                health.setText("health : " + ((IAlive)selectedCard).getHealth() + "/" + ((IAlive)selectedCard).getMaxHealth());
-            else
-                health.setText("");
+        if (gameStarted) {
+            Vector3 touchPos = new Vector3(screenX, screenY, 0);
+            camera.unproject(touchPos);
+            Vector2 touch = new Vector2(touchPos.x, touchPos.y);
+            Card selectedCard = table.lookCard(touch);
+            if (selectedCard != null) {
+                //System.out.println(selectedCard.getName());
+                cardImage.setDrawable(new SpriteDrawable(new Sprite(selectedCard.getImage())));
+                cardName.setText(selectedCard.getName());
+                cardDescription.setText(selectedCard.getDescription());
+                if (selectedCard instanceof PlayableCard)
+                    cost.setText("price: " + ((PlayableCard) selectedCard).getPrice());
+                else
+                    cost.setText("");
+                if (selectedCard instanceof UnitCard)
+                    attack.setText("attack: " + ((UnitCard) selectedCard).getAttack());
+                else
+                    attack.setText("");
+                if (selectedCard instanceof IAlive)
+                    health.setText("health : " + ((IAlive) selectedCard).getHealth() + "/" + ((IAlive) selectedCard).getMaxHealth());
+                else
+                    health.setText("");
 
+            }
+            resource1.setText(String.valueOf(table.getPlayer1Money()));
+            resource2.setText(String.valueOf(table.getPlayer2Money()));
+            //System.out.println(String.valueOf(touch.x) + " "+ String.valueOf(touch.y));
         }
-        resource1.setText(String.valueOf(table.getPlayer1Money()));
-        resource2.setText(String.valueOf(table.getPlayer2Money()));
-        //System.out.println(String.valueOf(touch.x) + " "+ String.valueOf(touch.y));
         return false;
+
     }
 
     @Override

@@ -11,6 +11,9 @@ public class Zraveyard extends StructureCard {
 
     @Override
     public void action(Board enemy) {
-        this.getRow().getBoard().getRandomCard();
+        try {
+            this.getRow().getBoard().getRandomCard();
+        }
+        catch (IllegalArgumentException ex) {}
     }
 }

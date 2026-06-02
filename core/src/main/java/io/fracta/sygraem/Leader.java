@@ -6,6 +6,7 @@ public abstract class Leader extends Card implements IAlive {
     private final int maxHealth;
     private int health;
     private int resource = 5;
+    private boolean canUseAction = true;
 
 
     public Leader(String name, String description, Table.Fractions fraction, String image, int maxHealth) {
@@ -40,6 +41,12 @@ public abstract class Leader extends Card implements IAlive {
     @Override
     public int getHealth() {
         return health;
+    }
+    public void preAction(CardRow row) {
+        if (canUseAction) {
+            leaderAction(row);
+            canUseAction = false;
+        }
     }
     public void leaderAction(CardRow row) {
 

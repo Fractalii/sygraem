@@ -17,31 +17,40 @@ public class Table {
     private final ArrayList<PlayableCard> cardsSet1 = new ArrayList<>();
     private final ArrayList<PlayableCard> cardsSet2 = new ArrayList<>();
     private Card selectedCard = null;
-        private final Main main;
+    private final Main main;
 
-        public enum Fractions {
-            PEOPLE,
-            ZOGME,
-            NEUTRAL
-        }
+    public enum Fractions {
+        PEOPLE,
+        ZOGME,
+        NEUTRAL
+    }
 
     public Table(Main main) {
-            //player1.setRowPositions(100, 50);
-            createSets();
-        /*ArrayList<PlayableCard> cards = new ArrayList<>();
-        cards.add(new Zomba());
-        cards.add(new Zomba());
-        cards.add(new Zomba());
-        cards.add(new Zomba());*/
-            this.main = main;
-            int center = 500;
-            player1 = new Board(new KingArthur(), cardsSet2,false, new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104));
-            player2 = new Board(new ZeNecromancer(), cardsSet1,true, new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 950), new Vector2(1000, 950));
-            player1.getLeader().setPosition(140, 120);
-            player2.getLeader().setPosition(140, 870);
-        }
+        this(main, new KingArthur(), new ZeNecromancer());
+    }
 
-        public void RenderCards(Batch batch) {
+    public Table(Main main, Leader leader1, Leader leader2) {
+        //player1.setRowPositions(100, 50);
+        createSets();
+
+        this.main = main;
+        int center = 500;
+        player1 = new Board(leader1, provideSet(leader1),false, new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104));
+        player2 = new Board(leader2, provideSet(leader2),true, new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 950), new Vector2(1000, 950));
+        player1.getLeader().setPosition(140, 120);
+        player2.getLeader().setPosition(140, 870);
+    }
+
+    public ArrayList<PlayableCard> provideSet(Leader leader) {
+        if (leader instanceof ZeNecromancer)
+            return cardsSet1;
+        else if (leader instanceof KingArthur) {
+            return cardsSet2;
+        }
+        return null;
+    }
+
+    public void RenderCards(Batch batch) {
         player1.renderRows(batch);
         player2.renderRows(batch);
     }
@@ -68,9 +77,9 @@ public class Table {
             else
                 selectedRow = player1.lookRow(touchPos);
 
-            if (selectedRow != null && !selectedRow.isHand() && !inputBlocked) {
+            if (selectedRow != null && !selectedRow.isHand() && !inputBlocked && selectedRow.getCount() < 8) {
                 if (selectedCard instanceof Leader && selectedCard == player1.getLeader())
-                    ((Leader)selectedCard).leaderAction(selectedRow);
+                    ((Leader)selectedCard).preAction(selectedRow);
                 else if (selectedCard instanceof PlayableCard && ((PlayableCard)selectedCard).getRow().isHand() && ((selectedCard instanceof UnitCard && selectedRow instanceof UnitRow) || (selectedCard instanceof StructureCard && selectedRow == player1.getThirdRow()) || (selectedCard instanceof EventCard && selectedRow != player2.getThirdRow())))
                     player1.placeCard(selectedRow, (PlayableCard)selectedCard);
             }
@@ -122,6 +131,8 @@ public class Table {
         inputBlocked = false;
     }
     public void Simulate() {
+        if (round == 5)
+            player2.getLeader().preAction(player2.getSecondRow());
         new Thread(new Runnable() {
             public void run() {
                 player2.playCards(player1);
@@ -156,10 +167,6 @@ public class Table {
                     main.youWin();
                     return;
                 }
-
-                if (round == 10)
-                    player2.getLeader().leaderAction(player2.getSecondRow());
-
                 round += 1;
 
                 unlockInput();
