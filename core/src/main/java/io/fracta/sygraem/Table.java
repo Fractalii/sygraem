@@ -131,7 +131,7 @@ public class Table {
         inputBlocked = false;
     }
     public void Simulate() {
-        if (round == 5)
+        if (round == 2)
             player2.getLeader().preAction(player2.getSecondRow());
         new Thread(new Runnable() {
             public void run() {
@@ -151,7 +151,7 @@ public class Table {
                     player2.Simulate23(player1);
                 }
 
-                if (player2.getLeader().getMoney() > player2.getRowCards(player2.getHand()).size()) {
+                if (player2.getLeader().getMoney() > player2.getHand().getCount()) {
                     player2.turnEndCards();
                 }
                 else {

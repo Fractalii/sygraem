@@ -9,7 +9,7 @@ public class Doctor extends UnitCard {
 
     @Override
     public void action(Board enemy) {
-        for (PlayableCard card: this.getRow().getBoard().getRowCards(this.getRow())) {
+        for (PlayableCard card: this.getRow().getCards()) {
             ((IAlive)card).getHeal(2);
         }
     }

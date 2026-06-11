@@ -12,7 +12,7 @@ public class KingArthur extends Leader {
     @Override
     public void leaderAction(CardRow row) {
         Excalibur ex = new Excalibur();
-        row.getBoard().addCard(ex);
+        //row.getBoard().addCard(ex);
         ex.setRow(row.getBoard().getFirstRow());
     }
 }

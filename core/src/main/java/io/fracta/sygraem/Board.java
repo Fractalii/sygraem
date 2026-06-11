@@ -11,24 +11,23 @@ import java.util.concurrent.TimeUnit;
 public class Board {
     private final UnitRow firstRow;
     private final UnitRow secondRow;
-    private final CardRow thirdRow;
+    private final GameRow thirdRow;
     private final CardRow secretRow;
     private final Leader leader;
     private final CardRow hand;
-    private final ArrayList<PlayableCard> cards;
+    //private final ArrayList<PlayableCard> cards;
     private final Random random = new Random();
     private final CardRow baseRow;
 
     public Board(Leader leader, ArrayList<PlayableCard> cards, boolean isEnemy, Vector2 position1, Vector2 position2, Vector2 position3, Vector2 position4) {
         this.leader = leader;
-        this.cards = cards;
         firstRow = new UnitRow(position1, this);
         secondRow = new UnitRow(position2, this);
-        thirdRow = new CardRow(position3, this);
+        thirdRow = new GameRow(position3, this);
         hand = new CardRow(position4, this,true);
         baseRow = new CardRow(new Vector2(2000,500),this,false);
         secretRow = new CardRow(new Vector2(1000,-200),this,false);
-        this.cards.forEach(card -> card.setRow(baseRow));
+        cards.forEach(card -> card.setRow(baseRow));
         //firstRow.addCard(cards.get(0));
         //firstRow.addCard(cards.get(3));
         //secondRow.addCard(cards.get(1));
@@ -46,9 +45,9 @@ public class Board {
         //thirdRow.setPosition(position3);
         //hand.setPosition(position4);
 
-        getRowCards(baseRow).get(random.nextInt(getRowCards(baseRow).size())).setRow(hand);
-        getRowCards(baseRow).get(random.nextInt(getRowCards(baseRow).size())).setRow(hand);
-        getRowCards(baseRow).get(random.nextInt(getRowCards(baseRow).size())).setRow(hand);
+        getRandomCard();
+        getRandomCard();
+        getRandomCard();
         //getRowCards(baseRow).get(random.nextInt(getRowCards(baseRow).size())).setRow(hand);
     }
 
@@ -60,11 +59,13 @@ public class Board {
     }*/
 
     public void renderRows(Batch batch) {
-        /*firstRow.renderCards(batch);
+        firstRow.renderCards(batch);
         secondRow.renderCards(batch);
         thirdRow.renderCards(batch);
-        hand.renderCards(batch);*/
-        cards.forEach(card -> card.render(batch));
+        hand.renderCards(batch);
+        baseRow.renderCards(batch);
+        secretRow.renderCards(batch);
+        //cards.forEach(card -> card.render(batch));
         leader.render(batch);
     }
     //public void setRowPositions(float x, float y/*Vector2 position1, Vector2 position2, Vector2 position3, Vector2 position4*/) {
@@ -76,21 +77,28 @@ public class Board {
     //    hand.setPosition(position4);*/
     //}
     public void dispose() {
-        /*firstRow.dispose();
+        firstRow.dispose();
         secondRow.dispose();
         thirdRow.dispose();
-        hand.dispose();*/
-        cards.forEach(Card::dispose);
+        hand.dispose();
+        secretRow.dispose();
+        baseRow.dispose();
+        //cards.forEach(Card::dispose);
     }
     public Card lookCard(Vector2 pos) {
         if (leader.getBounds().contains(pos))
             return leader;
-        for (PlayableCard card: cards) {
-            if (card.getBounds().contains(pos)) {
-                return card;
+        Card card;
+        card = hand.lookCard(pos);
+        if (card == null) {
+            card = firstRow.lookCard(pos);
+            if (card == null) {
+                card = secondRow.lookCard(pos);
+                if (card == null)
+                    card = thirdRow.lookCard(pos);
             }
         }
-        return null;
+        return card;
     }
 
     public CardRow lookRow(Vector2 touchPos) {
@@ -105,7 +113,7 @@ public class Board {
         }
         return null;
     }
-    public ArrayList<PlayableCard> getRowCards(CardRow row) {
+    /*public ArrayList<PlayableCard> getRowCards(CardRow row) {
         ArrayList<PlayableCard> nullCards = new ArrayList<>();
         for (PlayableCard card: cards) {
             if (card.getRow() == row) {
@@ -113,13 +121,13 @@ public class Board {
             }
         }
         return nullCards;
-    }
+    }*/
 
     public void placeCard(CardRow row, PlayableCard card) {
         if (leader.getMoney() >= card.getPrice()) {
-            CardRow oldRow = card.getRow();
+            //CardRow oldRow = card.getRow();
             card.setRow(row);
-            orderCards(oldRow);
+            //orderCards(oldRow);
             leader.reduceMoney(card.getPrice());
         }
     }
@@ -128,37 +136,38 @@ public class Board {
         firstRow.doEvent();
 
 
-        for (PlayableCard card: getRowCards(firstRow)) {
-            card.action(enemy);
-            moveDelay();
+        //for (PlayableCard card: getRowCards(firstRow)) {
+        //    card.action(enemy);
+            //moveDelay();
             //new Thread(this::moveDelay);
-        }
+        //}
+        firstRow.simulate(enemy);
 
     }
     public void Simulate23(Board enemy) {
         secondRow.resetEffects();
         secondRow.doEvent();
 
-        for (PlayableCard card: getRowCards(secondRow)) {
-            card.action(enemy);
+        //for (PlayableCard card: getRowCards(secondRow)) {
+        //    card.action(enemy);
             //new Thread(this::moveDelay);
-        }
+        //}
+        secondRow.simulate(enemy);
 
-        getRowCards(thirdRow).forEach(card -> card.action(enemy));
-
+        //getRowCards(thirdRow).forEach(card -> card.action(enemy));
+        thirdRow.simulate(enemy);
     }
 
     public IAlive getTarget() {
-        if (!getRowCards(firstRow).isEmpty())
-            return (UnitCard) getRowCards(firstRow).get(random.nextInt(getRowCards(firstRow).size()));
-        else if (!getRowCards(secondRow).isEmpty())
-            return (UnitCard) getRowCards(secondRow).get(random.nextInt(getRowCards(secondRow).size()));
+        if (firstRow.hasCards())
+            return (UnitCard)firstRow.getRandomCard();
+        else if (secondRow.hasCards())
+            return (UnitCard)secondRow.getRandomCard();
         return leader;
     }
 
     public void playCards(Board player) {
-        ArrayList<PlayableCard> hands = getRowCards(hand);
-        for (PlayableCard card: hands) {
+        for (PlayableCard card: hand.getCards()) {
             if (leader.getMoney() >= card.getPrice()) {
                 if (card instanceof StructureCard) {
                     placeCard(thirdRow, card);
@@ -197,7 +206,7 @@ public class Board {
     }
 
     public void getRandomCard() {
-        getRowCards(baseRow).get(random.nextInt(getRowCards(baseRow).size())).setRow(hand);
+        baseRow.getRandomCard().setRow(hand);
     }
 
     public UnitRow getFirstRow() {
@@ -214,12 +223,12 @@ public class Board {
     public CardRow getThirdRow() {
         return thirdRow;
     }
-    public void orderCards(CardRow row) {
+    /*public void orderCards(CardRow row) {
         row.resetCount();
         for (PlayableCard card2: getRowCards(row)) {
             card2.setRow(row);
         }
-    }
+    }*/
     public void turnEndCards() {
         try {
             getRandomCard();
@@ -231,9 +240,6 @@ public class Board {
     }
     public void turnEndMoney() {
         getLeader().addMoney(3);
-    }
-    public void addCard(PlayableCard card) {
-        cards.add(card);
     }
     public CardRow getSecretRow() {
         return secretRow;

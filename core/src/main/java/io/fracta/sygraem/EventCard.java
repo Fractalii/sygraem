@@ -12,17 +12,17 @@ public class EventCard extends PlayableCard{
 
     }
 
-    @Override
+    /*@Override
     public void setRow(CardRow row) {
         if (row instanceof UnitRow) {
             if (this.row != null)
                 this.getRow().minusCount();
             this.row = row;
             ((UnitRow)this.row).setEventCard(this);
-            super.setPosition(row.getPosition().x - 100, row.getPosition().y);
+            //super.setPosition(row.getPosition().x - 100, row.getPosition().y);
             //row.plusCount();
         }
         else
             super.setRow(row);
-    }
+    }*/
 }

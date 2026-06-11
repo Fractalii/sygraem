@@ -4,7 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 
 public abstract class PlayableCard extends Card {
     private final int price;
-    protected CardRow row;
+    private CardRow row;
 
     public PlayableCard(String name, String description, Table.Fractions fraction, String image, int price) {
         super(name, description, fraction, image);
@@ -13,9 +13,13 @@ public abstract class PlayableCard extends Card {
     public void setRow(CardRow row) {
         //if (this.row != null)
             //this.row.minusCount();
+        if (this.row != null)
+            this.row.removeCard(this);
         this.row = row;
-        super.setPosition(row.getPosition().x + row.getCount() * 100, row.getPosition().y);
-        row.plusCount();
+        if (this instanceof EventCard && this.row instanceof UnitRow)
+            ((UnitRow)this.row).setEventCard((EventCard) this);
+        else this.row.addCard(this);
+
     }
     public CardRow getRow() {
         return row;

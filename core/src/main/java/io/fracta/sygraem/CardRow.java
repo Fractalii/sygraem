@@ -5,12 +5,13 @@ import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
 
 import java.util.ArrayList;
+import java.util.Random;
 
 public class CardRow {
-    //private ArrayList<Card> cards = new ArrayList<>();
+    private final ArrayList<PlayableCard> cards = new ArrayList<>();
     //private Vector2 position;
     //private boolean isHidden = false;
-    private int count = 0;
+    //private int count = 0;
 
     private final Rectangle bounds = new Rectangle();
     //private boolean isPlayable = false;
@@ -27,19 +28,14 @@ public class CardRow {
         this.board = board;
     }
 
-    /*public void Update() {
+    public void Update() {
         for(int i = 0; i < cards.size(); i++) {
-            cards.get(i).setPosition(position.x + i * 90, position.y);
+            cards.get(i).setPosition(bounds.x + i * 100, bounds.y);
         }
-        /*cards.forEach(card -> {
-
-            card.setPosition(position.x, position.y);
-        });*/
-    //}
-    /*public void renderCards(Batch batch) {
-        if (!isHidden)
-            cards.forEach(card -> card.render(batch));
-    }*/
+    }
+    public void renderCards(Batch batch) {
+        cards.forEach(card -> card.render(batch));
+    }
 
     /*public void setPosition(Vector2 position) {
         this.position = position;
@@ -50,15 +46,15 @@ public class CardRow {
     }
 
     public int getCount() {
-        return count;
+        return cards.size();
     }
-    public void plusCount() {
-        count += 1;
-    }
+    //public void plusCount() {
+    //    count += 1;
+    //}
 
-    public void minusCount() {
-        count -= 1;
-    }
+    //public void minusCount() {
+    //    count -= 1;
+    //}
 
     public boolean isHand() {
         return isHand;
@@ -67,21 +63,41 @@ public class CardRow {
     /*public void hide() {
         isHidden = true;
     }*/
-    /*public void addCard(Card card) {
+    public void addCard(PlayableCard card) {
         cards.add(card);
         Update();
-    }*/
-    /*public void dispose() {
+    }
+    public void removeCard(PlayableCard card) {
+        cards.remove(card);
+        Update();
+    }
+    public void dispose() {
         cards.forEach(Card::dispose);
-    }*/
+    }
     public Board getBoard() {
         return board;
     }
-    public void resetCount() {
+    /*public void resetCount() {
         count = 0;
-    }
+    }*/
 
     public Rectangle getBounds() {
         return bounds;
+    }
+    public PlayableCard getRandomCard() {
+        return cards.get(new Random().nextInt(cards.size()));
+    }
+    public boolean hasCards() {
+        return !cards.isEmpty();
+    }
+    public ArrayList<PlayableCard> getCards() {
+        return new ArrayList<>(cards);
+    }
+    public PlayableCard lookCard(Vector2 pos) {
+        for (PlayableCard card: cards) {
+            if (card.getBounds().contains(pos))
+                return card;
+        }
+        return null;
     }
 }

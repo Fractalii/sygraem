@@ -11,8 +11,8 @@ public class ZeNecromancer extends Leader {
 
     @Override
     public void leaderAction(CardRow row) {
-        ArrayList<PlayableCard> freeCards = row.getBoard().getRowCards(row.getBoard().getBaseRow());
-        freeCards.addAll(row.getBoard().getRowCards(row.getBoard().getHand()));
+        ArrayList<PlayableCard> freeCards = new ArrayList<>(row.getBoard().getBaseRow().getCards());
+        freeCards.addAll(row.getBoard().getHand().getCards());
         int counter = 0;
         for (PlayableCard card: freeCards) {
             if (card instanceof UnitCard) {

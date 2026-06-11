@@ -9,7 +9,7 @@ public class Plague extends EventCard {
 
     @Override
     public void action(Board board) {
-        for (PlayableCard card: this.getRow().getBoard().getRowCards(this.getRow())) {
+        for (PlayableCard card: getRow().getCards()) {
             ((IAlive)card).getDamage(2);
         }
     }

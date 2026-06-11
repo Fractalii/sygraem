@@ -39,9 +39,9 @@ public abstract class UnitCard extends PlayableCard implements IAlive {
     public void getDamage(int damage) {
         health = Math.max(health - damage, 0);
         if (health == 0) {
-            CardRow oldRow = this.getRow();
+            //CardRow oldRow = this.getRow();
             returnCard();
-            oldRow.getBoard().orderCards(oldRow);
+            //oldRow.getBoard().orderCards(oldRow);
             health = maxHealth;
         }
     }
@@ -58,8 +58,8 @@ public abstract class UnitCard extends PlayableCard implements IAlive {
     }
 
     public int getAttack() {
-        if (this.row instanceof UnitRow)
-            return (int)(attack * boost * ((UnitRow)row).getBoost() + ((UnitRow)row).getBonus());
+        if (getRow() instanceof UnitRow)
+            return (int)(attack * boost * ((UnitRow)getRow()).getBoost() + ((UnitRow)getRow()).getBonus());
         return attack;
     }
     public void action(Board enemy) {
