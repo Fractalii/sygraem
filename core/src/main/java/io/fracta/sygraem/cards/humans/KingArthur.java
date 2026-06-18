@@ -6,7 +6,7 @@ import io.fracta.sygraem.Table;
 
 public class KingArthur extends Leader {
     public KingArthur() {
-        super("King Arthur", "The Great King of Humans", Table.Fractions.PEOPLE, "kingarthur.png", 32);
+        super("King Arthur", "Summons his sword, which deals 15 piercing damage", Table.Fractions.PEOPLE, "kingarthur.png", 32);
     }
 
     @Override

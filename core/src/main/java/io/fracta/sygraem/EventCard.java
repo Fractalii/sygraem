@@ -1,6 +1,6 @@
 package io.fracta.sygraem;
 
-public class EventCard extends PlayableCard{
+public abstract class EventCard extends PlayableCard{
 
     //private boolean isNegative;
     public EventCard(String name, String description, Table.Fractions fraction, String image, int price) {
@@ -8,9 +8,7 @@ public class EventCard extends PlayableCard{
     }
 
     @Override
-    public void action(Board board) {
-
-    }
+    public abstract void action(Board board);
 
     /*@Override
     public void setRow(CardRow row) {

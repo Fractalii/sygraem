@@ -1,8 +1,5 @@
 package io.fracta.sygraem;
 
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Texture;
-
 public abstract class UnitCard extends PlayableCard implements IAlive {
 
     private final int maxHealth;
@@ -19,18 +16,11 @@ public abstract class UnitCard extends PlayableCard implements IAlive {
     }
     public void attack(IAlive enemy) {
         this.visualMove(((Card)enemy).getPosition());
-        //while (this.isMoving()) {
-        //    Gdx.graphics.requestRendering();}
         try {
             Thread.sleep(500);
-        } catch (InterruptedException e) {
-            //e.printStackTrace();
-        }
+        } catch (InterruptedException e) {}
         dealDamage(enemy);
         this.visualMove(getPosition());
-
-        //while (this.isMoving()) {
-        //    Gdx.graphics.requestRendering();}
     }
 
     public void dealDamage(IAlive enemy) {
@@ -59,9 +49,10 @@ public abstract class UnitCard extends PlayableCard implements IAlive {
 
     public int getAttack() {
         if (getRow() instanceof UnitRow)
-            return (int)(attack * boost * ((UnitRow)getRow()).getBoost() + ((UnitRow)getRow()).getBonus());
+            return Math.max((int)(attack * boost * ((UnitRow)getRow()).getBoost() + ((UnitRow)getRow()).getBonus()),0);
         return attack;
     }
+    @Override
     public void action(Board enemy) {
         if (isHypnotised) {
             isHypnotised = false;

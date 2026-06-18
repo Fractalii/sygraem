@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 public class ZeNecromancer extends Leader {
     public ZeNecromancer() {
-        super("Ze Necromancer", "The evil leader of the dead\nResurrects up 3 three random units with half of their health", Table.Fractions.ZOGME, "necromancer.png", 50);
+        super("Ze Necromancer", "Resurrects up 3 three random units with half of their health", Table.Fractions.ZOGME, "necromancer.png", 50);
     }
 
     @Override

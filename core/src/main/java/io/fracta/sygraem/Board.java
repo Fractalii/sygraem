@@ -25,7 +25,10 @@ public class Board {
         secondRow = new UnitRow(position2, this);
         thirdRow = new GameRow(position3, this);
         hand = new CardRow(position4, this,true);
-        baseRow = new CardRow(new Vector2(2000,500),this,false);
+        if (isEnemy)
+            baseRow = new CardRow(new Vector2(100,1100),this,false);
+        else
+            baseRow = new CardRow(new Vector2(100,-200),this,false);
         secretRow = new CardRow(new Vector2(1000,-200),this,false);
         cards.forEach(card -> card.setRow(baseRow));
         //firstRow.addCard(cards.get(0));
@@ -86,9 +89,9 @@ public class Board {
         //cards.forEach(Card::dispose);
     }
     public Card lookCard(Vector2 pos) {
-        if (leader.getBounds().contains(pos))
+        if (leader.contains(pos))
             return leader;
-        Card card;
+        PlayableCard card;
         card = hand.lookCard(pos);
         if (card == null) {
             card = firstRow.lookCard(pos);
@@ -142,7 +145,7 @@ public class Board {
             //new Thread(this::moveDelay);
         //}
         firstRow.simulate(enemy);
-
+        moveDelay();
     }
     public void Simulate23(Board enemy) {
         secondRow.resetEffects();
@@ -156,6 +159,7 @@ public class Board {
 
         //getRowCards(thirdRow).forEach(card -> card.action(enemy));
         thirdRow.simulate(enemy);
+        moveDelay();
     }
 
     public IAlive getTarget() {
@@ -195,7 +199,7 @@ public class Board {
     }
     private void moveDelay() {
         try {
-            Thread.sleep(1000);
+            Thread.sleep(500);
         } catch (InterruptedException e) {
             //e.printStackTrace();
         }
@@ -206,7 +210,8 @@ public class Board {
     }
 
     public void getRandomCard() {
-        baseRow.getRandomCard().setRow(hand);
+        if (hand.getCount() < 9)
+            baseRow.getRandomCard().setRow(hand);
     }
 
     public UnitRow getFirstRow() {

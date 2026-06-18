@@ -4,6 +4,7 @@ import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.InputMultiplexer;
 import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -75,10 +76,20 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         ImageButton zogmeButton = new ImageButton(new SpriteDrawable(new Sprite(new Texture("necromancer.png"))));
         zogmeButton.setPosition(500, 500);
         zogmeButton.setSize(200,200);
+        Label zogmeLabel = new Label("The Great Enemy of the good men has returned with his army of the undead and will destroy anyone on his way", skin);
+        zogmeLabel.setWrap(true);
+        zogmeLabel.setFontScale(2);
+        zogmeLabel.setPosition(200, 600);
+        zogmeLabel.setSize(300, 0);
 
         ImageButton humansButton = new ImageButton(new SpriteDrawable(new Sprite(new Texture("kingarthur.png"))));
         humansButton.setPosition(1000, 500);
         humansButton.setSize(200,200);
+        Label humanLabel = new Label("The Great King of Celts will protect his land by any cost\nHis powerful sword Excalibur will help him", skin);
+        humanLabel.setWrap(true);
+        humanLabel.setFontScale(2);
+        humanLabel.setPosition(1200, 600);
+        humanLabel.setSize(300, 0);
 
         Label choose = new Label("Choose your leader wisely", skin);
         choose.setPosition(620, 800);
@@ -102,6 +113,8 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         selectScreen.addActor(zogmeButton);
         selectScreen.addActor(humansButton);
         selectScreen.addActor(choose);
+        selectScreen.addActor(zogmeLabel);
+        selectScreen.addActor(humanLabel);
 
         stage.addActor(selectScreen);
 
@@ -161,33 +174,44 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         winScreen.setFontScale(10);
         //cardName.setSize(2, 5F);
         //cardName.setScale(0.1F);
-        cardName.setPosition(0, 215);
-        cardDescription.setPosition(0, -100);
-        cardDescription.setSize(200,0);
+        cardName.setPosition(-50, 280);
+        cardName.setFontScale(3);
+        cardDescription.setPosition(-30, -20);
+        cardDescription.setSize(180,0);
         cardDescription.setWrap(true);
-        cost = new Label("cost: ",skin);
-        cost.setPosition(0, 300);
-        attack = new Label("attack: ",skin);
-        attack.setPosition(0, 270);
-        health = new Label("health: ",skin);
-        health.setPosition(0, 240);
+        cardDescription.setColor(Color.BLACK);
+        cardDescription.setFontScale(1.3f);
+        cost = new Label("",skin);
+        cost.setPosition(-35, 230);
+        cost.setFontScale(2.5f);
+        attack = new Label("",skin);
+        attack.setPosition(167, 55);
+        attack.setFontScale(2.5f);
+        attack.setColor(Color.BLACK);
+        health = new Label("",skin);
+        health.setPosition(-30, 55);
+        health.setFontScale(2.5f);
 
         turnEndButton = new TextButton("End Turn", skin);
+        turnEndButton.setSize(100,70);
 
         getMoney = new TextButton("Get Money", skin);
+        getMoney.setSize(100,40);
         getMoney.setVisible(false);
         getCards = new TextButton("Get Cards", skin);
+        getCards.setSize(100,40);
         getCards.setVisible(false);
 
         //simulationButton1 = new TextButton("Start Simulation", skin);
-        cardImage.setSize(150,200);
+        cardImage.setSize(250,333);
+        cardImage.setPosition(-50, -80);
 
         Group group = new Group();
+        group.addActor(cardImage);
         group.addActor(cardName);
         group.addActor(cost);
         group.addActor(attack);
         group.addActor(health);
-        group.addActor(cardImage);
         group.addActor(cardDescription);
         //group.addActor(turnEndButton);
         //group.setScale(0.02f, 0.02f);
@@ -293,15 +317,15 @@ public class Main extends ApplicationAdapter implements InputProcessor {
                 cardName.setText(selectedCard.getName());
                 cardDescription.setText(selectedCard.getDescription());
                 if (selectedCard instanceof PlayableCard)
-                    cost.setText("price: " + ((PlayableCard) selectedCard).getPrice());
+                    cost.setText(((PlayableCard) selectedCard).getPrice());
                 else
                     cost.setText("");
                 if (selectedCard instanceof UnitCard)
-                    attack.setText("attack: " + ((UnitCard) selectedCard).getAttack());
+                    attack.setText(((UnitCard) selectedCard).getAttack());
                 else
                     attack.setText("");
                 if (selectedCard instanceof IAlive)
-                    health.setText("health : " + ((IAlive) selectedCard).getHealth() + "/" + ((IAlive) selectedCard).getMaxHealth());
+                    health.setText(((IAlive) selectedCard).getHealth());
                 else
                     health.setText("");
 

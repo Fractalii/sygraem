@@ -96,10 +96,10 @@ public abstract class Card {
     public Table.Fractions getFraction() {
         return fraction;
     }
-    public Rectangle getBounds() {
-        return bounds;
-    }
     public String getDescription() {
         return description;
+    }
+    public boolean contains(Vector2 pos) {
+        return bounds.contains(pos);
     }
 }

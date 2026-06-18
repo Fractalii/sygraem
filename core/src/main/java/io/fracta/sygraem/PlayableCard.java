@@ -1,7 +1,5 @@
 package io.fracta.sygraem;
 
-import com.badlogic.gdx.graphics.Texture;
-
 public abstract class PlayableCard extends Card {
     private final int price;
     private CardRow row;

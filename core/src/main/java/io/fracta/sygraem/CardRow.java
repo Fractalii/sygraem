@@ -24,7 +24,7 @@ public class CardRow {
     }
     public CardRow(Vector2 position, Board board) {
         this.bounds.setPosition(position);
-        bounds.setSize(950, 120);
+        bounds.setSize(850, 120);
         this.board = board;
     }
 
@@ -95,7 +95,7 @@ public class CardRow {
     }
     public PlayableCard lookCard(Vector2 pos) {
         for (PlayableCard card: cards) {
-            if (card.getBounds().contains(pos))
+            if (card.contains(pos))
                 return card;
         }
         return null;

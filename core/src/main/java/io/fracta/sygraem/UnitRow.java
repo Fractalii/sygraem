@@ -14,7 +14,7 @@ public class UnitRow extends GameRow {
         if (this.eventCard != null)
             this.eventCard.setRow(this.getBoard().getSecretRow());
         this.eventCard = eventCard;
-        eventCard.setPosition(getBounds().x - 100, getBounds().y);
+        eventCard.setPosition(getBounds().x - 105, getBounds().y);
     }
     public void doEvent() {
         if (eventCard != null)
@@ -49,7 +49,7 @@ public class UnitRow extends GameRow {
     @Override
     public PlayableCard lookCard(Vector2 pos) {
         PlayableCard card = super.lookCard(pos);
-        if (card == null && eventCard != null && eventCard.getBounds().contains(pos))
+        if (card == null && eventCard != null && eventCard.contains(pos))
             return eventCard;
         return card;
     }

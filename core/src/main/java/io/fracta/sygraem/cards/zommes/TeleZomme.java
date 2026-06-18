@@ -9,7 +9,7 @@ import java.util.Random;
 
 public class TeleZomme extends UnitCard {
     public TeleZomme() {
-        super("TeleZomme", "The attacked unit may skip the next turn by being hypnotised by the screen", Table.Fractions.ZOGME, "telezomme.jpg", 3, 6, 2);
+        super("TeleZomme", "The attacked unit may skip the next turn", Table.Fractions.ZOGME, "telezomme.jpg", 3, 6, 2);
     }
 
     @Override

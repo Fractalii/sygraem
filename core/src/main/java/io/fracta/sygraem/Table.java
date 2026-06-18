@@ -36,9 +36,9 @@ public class Table {
         this.main = main;
         int center = 500;
         player1 = new Board(leader1, provideSet(leader1),false, new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104));
-        player2 = new Board(leader2, provideSet(leader2),true, new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 950), new Vector2(1000, 950));
-        player1.getLeader().setPosition(140, 120);
-        player2.getLeader().setPosition(140, 870);
+        player2 = new Board(leader2, provideSet(leader2),true, new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 940), new Vector2(center, 1100));
+        player1.getLeader().setPosition(145, 113);
+        player2.getLeader().setPosition(145, 870);
     }
 
     public ArrayList<PlayableCard> provideSet(Leader leader) {
@@ -131,7 +131,7 @@ public class Table {
         inputBlocked = false;
     }
     public void Simulate() {
-        if (round == 2)
+        if (round == 5)
             player2.getLeader().preAction(player2.getSecondRow());
         new Thread(new Runnable() {
             public void run() {

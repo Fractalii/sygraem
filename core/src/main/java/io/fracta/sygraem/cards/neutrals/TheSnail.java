@@ -6,7 +6,7 @@ import io.fracta.sygraem.UnitCard;
 
 public class TheSnail extends UnitCard {
     public TheSnail() {
-        super("The Snail", "The giant snail found near the Ocean may be used as a shield by different armies", Table.Fractions.NEUTRAL, "thesnail.png", 4, 15, 0);
+        super("The Snail", "Strong protective unit", Table.Fractions.NEUTRAL, "thesnail.png", 4, 15, 0);
     }
 
     @Override

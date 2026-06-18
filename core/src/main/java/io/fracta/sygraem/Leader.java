@@ -1,7 +1,5 @@
 package io.fracta.sygraem;
 
-import com.badlogic.gdx.graphics.Texture;
-
 public abstract class Leader extends Card implements IAlive {
     private final int maxHealth;
     private int health;

@@ -8,7 +8,7 @@ import io.fracta.sygraem.UnitCard;
 public class Excalibur extends UnitCard {
 
     public Excalibur() {
-        super("Excalibur ", "The great weapon of Arthur\nDoes a piercing attack so can damage a few units\nAttacks only once", Table.Fractions.PEOPLE, "excalibur.jpg", 0, 999, 15);
+        super("Excalibur ", "Does a piercing attack so can damage a few units\nAttacks only once", Table.Fractions.PEOPLE, "excalibur.jpg", 0, 999, 15);
     }
 
     @Override
