@@ -35,16 +35,14 @@ public class Table {
 
         this.main = main;
         int center = 500;
-        player1 = new Board(leader1, provideSet(leader1),false, new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104));
-        player2 = new Board(leader2, provideSet(leader2),true, new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 940), new Vector2(center, 1100));
-        player1.getLeader().setPosition(145, 113);
-        player2.getLeader().setPosition(145, 870);
+        player1 = new Board(leader1, provideSet(leader1),new Vector2(100,-200), new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104), new Vector2(145, 113));
+        player2 = new Board(leader2, provideSet(leader2), new Vector2(100,1100), new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 940), new Vector2(center, 1100), new Vector2(145, 870));
     }
 
     public ArrayList<PlayableCard> provideSet(Leader leader) {
-        if (leader instanceof ZeNecromancer)
+        if (leader.getFraction() == Fractions.ZOGME)
             return cardsSet1;
-        else if (leader instanceof KingArthur) {
+        else if (leader.getFraction() == Fractions.PEOPLE) {
             return cardsSet2;
         }
         return null;

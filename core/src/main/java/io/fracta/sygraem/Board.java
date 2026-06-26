@@ -19,17 +19,15 @@ public class Board {
     private final Random random = new Random();
     private final CardRow baseRow;
 
-    public Board(Leader leader, ArrayList<PlayableCard> cards, boolean isEnemy, Vector2 position1, Vector2 position2, Vector2 position3, Vector2 position4) {
+    public Board(Leader leader, ArrayList<PlayableCard> cards, Vector2 position0, Vector2 position1, Vector2 position2, Vector2 position3, Vector2 position4, Vector2 positionL) {
         this.leader = leader;
+        this.leader.setPosition(positionL.x, positionL.y);
         firstRow = new UnitRow(position1, this);
         secondRow = new UnitRow(position2, this);
         thirdRow = new GameRow(position3, this);
         hand = new CardRow(position4, this,true);
-        if (isEnemy)
-            baseRow = new CardRow(new Vector2(100,1100),this,false);
-        else
-            baseRow = new CardRow(new Vector2(100,-200),this,false);
-        secretRow = new CardRow(new Vector2(1000,-200),this,false);
+        baseRow = new CardRow(position0,this);
+        secretRow = new CardRow(new Vector2(1000,-200),this);
         cards.forEach(card -> card.setRow(baseRow));
         //firstRow.addCard(cards.get(0));
         //firstRow.addCard(cards.get(3));
