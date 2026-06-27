@@ -7,9 +7,6 @@ public abstract class EventCard extends PlayableCard{
         super(name, description, fraction, image, price);
     }
 
-    @Override
-    public abstract void action(Board board);
-
     /*@Override
     public void setRow(CardRow row) {
         if (row instanceof UnitRow) {

@@ -5,8 +5,4 @@ public abstract class StructureCard extends PlayableCard {
         super(name, description, fraction, image, price);
     }
 
-    @Override
-    public void action(Board enemy) {
-
-    }
 }
