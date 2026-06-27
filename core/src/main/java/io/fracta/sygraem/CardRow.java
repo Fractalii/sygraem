@@ -41,9 +41,9 @@ public class CardRow {
         this.position = position;
     }*/
 
-    public Vector2 getPosition() {
+    /*public Vector2 getPosition() {
         return new Vector2(bounds.x, bounds.y);
-    }
+    }*/
 
     public int getCount() {
         return cards.size();
