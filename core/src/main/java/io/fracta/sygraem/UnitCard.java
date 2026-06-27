@@ -1,5 +1,7 @@
 package io.fracta.sygraem;
 
+import java.util.Random;
+
 public abstract class UnitCard extends PlayableCard implements IAlive {
 
     private final int maxHealth;
@@ -65,5 +67,11 @@ public abstract class UnitCard extends PlayableCard implements IAlive {
     }
     public void hypnotise() {
         isHypnotised = true;
+    }
+    @Override public CardRow selectAIRow(Board self, Board opponent) {
+        return new Random().nextBoolean() ? self.getFirstRow() : self.getSecondRow();
+    }
+    @Override public boolean canBePlacedOn(CardRow row, Board owner, Board opponent) {
+        return owner.hasRow(row) && row instanceof UnitRow;
     }
 }

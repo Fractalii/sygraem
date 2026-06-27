@@ -167,31 +167,6 @@ public class Board {
             return (UnitCard)secondRow.getRandomCard();
         return leader;
     }
-
-    public void playCards(Board player) {
-        for (PlayableCard card: hand.getCards()) {
-            if (leader.getMoney() >= card.getPrice()) {
-                if (card instanceof StructureCard) {
-                    placeCard(thirdRow, card);
-                }
-                else {
-                    int row = random.nextInt(2);
-                    if (card instanceof EventCard) {
-                        if (row == 0)
-                            placeCard(player.getFirstRow(), card);
-                        else
-                            placeCard(player.getSecondRow(), card);
-                    } else {
-                        if (row == 0)
-                            placeCard(firstRow, card);
-                        else
-                            placeCard(secondRow, card);
-                    }
-                }
-                moveDelay();
-            }
-        }
-    }
     public CardRow getBaseRow() {
         return baseRow;
     }
@@ -247,5 +222,8 @@ public class Board {
     public CardRow getSecretRow() {
         return secretRow;
     }
-
+    public void onCardPlaced() {moveDelay();}
+    public boolean hasRow(CardRow row) {
+        return row == firstRow || row == secondRow || row == thirdRow;
+    }
 }

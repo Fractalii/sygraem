@@ -5,6 +5,8 @@ import io.fracta.sygraem.cards.humans.*;
 import io.fracta.sygraem.cards.neutrals.Fire;
 import io.fracta.sygraem.cards.neutrals.TheSnail;
 import io.fracta.sygraem.cards.zommes.*;
+import io.fracta.sygraem.utility.AIPlayer;
+import io.fracta.sygraem.utility.GameEventListener;
 
 import java.util.ArrayList;
 import java.util.Random;
@@ -17,7 +19,8 @@ public class Table {
     private final ArrayList<PlayableCard> cardsSet1 = new ArrayList<>();
     private final ArrayList<PlayableCard> cardsSet2 = new ArrayList<>();
     private Card selectedCard = null;
-    private final Main main;
+    private final GameEventListener main;
+    private final AIPlayer ai = new AIPlayer();
 
     public enum Fractions {
         PEOPLE,
@@ -29,11 +32,11 @@ public class Table {
         this(main, new KingArthur(), new ZeNecromancer());
     }
 
-    public Table(Main main, Leader leader1, Leader leader2) {
+    public Table(GameEventListener listener, Leader leader1, Leader leader2) {
         //player1.setRowPositions(100, 50);
         createSets();
 
-        this.main = main;
+        this.main = listener;
         int center = 500;
         player1 = new Board(leader1, provideSet(leader1),new Vector2(100,-200), new Vector2(center, 526), new Vector2(center, 394), new Vector2(center, 258), new Vector2(center - 100, 104), new Vector2(145, 113));
         player2 = new Board(leader2, provideSet(leader2), new Vector2(100,1100), new Vector2(center, 675), new Vector2(center, 810), new Vector2(center, 940), new Vector2(center, 1100), new Vector2(145, 870));
@@ -58,9 +61,8 @@ public class Table {
     }
     public Card lookCard(Vector2 touchPos) {
         Card newSelectedCard = player1.lookCard(touchPos);
-        if (newSelectedCard == null) {
+        if (newSelectedCard == null)
             newSelectedCard = player2.lookCard(touchPos);
-        }
 
         /*if (newSelectedCard instanceof Leader) {
             selectedCard = null;
@@ -69,16 +71,14 @@ public class Table {
 
 
         if (newSelectedCard == null && selectedCard != null) {
-            CardRow selectedRow;
-            if (selectedCard instanceof EventCard)
+            CardRow selectedRow = player1.lookRow(touchPos);
+            if (selectedRow == null)
                 selectedRow = player2.lookRow(touchPos);
-            else
-                selectedRow = player1.lookRow(touchPos);
 
             if (selectedRow != null && !selectedRow.isHand() && !inputBlocked && selectedRow.getCount() < 8) {
-                if (selectedCard instanceof Leader && selectedCard == player1.getLeader())
+                if (selectedCard instanceof Leader && selectedCard == player1.getLeader() && player1.hasRow(selectedRow))
                     ((Leader)selectedCard).preAction(selectedRow);
-                else if (selectedCard instanceof PlayableCard && ((PlayableCard)selectedCard).getRow().isHand() && ((selectedCard instanceof UnitCard && selectedRow instanceof UnitRow) || (selectedCard instanceof StructureCard && selectedRow == player1.getThirdRow()) || (selectedCard instanceof EventCard && selectedRow != player2.getThirdRow())))
+                else if (selectedCard instanceof PlayableCard && ((PlayableCard)selectedCard).getRow().isHand() && ((PlayableCard) selectedCard).canBePlacedOn(selectedRow, player1, player2) )
                     player1.placeCard(selectedRow, (PlayableCard)selectedCard);
             }
         }
@@ -133,7 +133,7 @@ public class Table {
             player2.getLeader().preAction(player2.getSecondRow());
         new Thread(new Runnable() {
             public void run() {
-                player2.playCards(player1);
+                ai.takeTurn(player2, player1);
                 Random random = new Random();
                 int player = random.nextInt(2);
                 if (player == 0) {
@@ -155,14 +155,14 @@ public class Table {
                 else {
                     player2.turnEndMoney();
                 }
-                main.set1Resource(player1.getLeader().getMoney());
-                main.set2Resource(player2.getLeader().getMoney());
+                main.onResourceChanged(1, player1.getLeader().getMoney());
+                main.onResourceChanged(2, player2.getLeader().getMoney());
 
                 if (player1.getLeader().getHealth() == 0){
-                    main.youLoose();
+                    main.onGameEnd(false);
                     return;
                 } else if (player2.getLeader().getHealth() == 0) {
-                    main.youWin();
+                    main.onGameEnd(true);
                     return;
                 }
                 round += 1;

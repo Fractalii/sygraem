@@ -14,10 +14,12 @@ public abstract class PlayableCard extends Card {
         if (this.row != null)
             this.row.removeCard(this);
         this.row = row;
-        if (this instanceof EventCard && this.row instanceof UnitRow)
-            ((UnitRow)this.row).setEventCard((EventCard) this);
-        else this.row.addCard(this);
+        onRowAssigned(row);
 
+    }
+
+    protected void onRowAssigned(CardRow row) {
+        row.addCard(this);
     }
     public CardRow getRow() {
         return row;
@@ -26,4 +28,6 @@ public abstract class PlayableCard extends Card {
         return price;
     }
     public abstract void action(Board enemy);
+    public abstract CardRow selectAIRow(Board self, Board opponent);
+    public abstract boolean canBePlacedOn(CardRow row, Board owner, Board opponent);
 }

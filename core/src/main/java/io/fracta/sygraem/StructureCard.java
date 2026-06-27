@@ -5,4 +5,10 @@ public abstract class StructureCard extends PlayableCard {
         super(name, description, fraction, image, price);
     }
 
+    @Override public CardRow selectAIRow(Board self, Board opponent) {
+        return self.getThirdRow();
+    }
+    @Override public boolean canBePlacedOn(CardRow row, Board owner, Board opponent) {
+        return row == owner.getThirdRow();
+    }
 }

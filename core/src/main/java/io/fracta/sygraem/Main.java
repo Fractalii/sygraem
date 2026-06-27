@@ -1,9 +1,6 @@
 package io.fracta.sygraem;
 
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.InputMultiplexer;
-import com.badlogic.gdx.InputProcessor;
+import com.badlogic.gdx.*;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
@@ -24,9 +21,10 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import io.fracta.sygraem.cards.humans.KingArthur;
 import io.fracta.sygraem.cards.zommes.ZeNecromancer;
+import io.fracta.sygraem.utility.GameEventListener;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
-public class Main extends ApplicationAdapter implements InputProcessor {
+public class Main extends ApplicationAdapter implements GameEventListener {
     private SpriteBatch batch;
     private Texture image;
     private Texture select;
@@ -49,6 +47,40 @@ public class Main extends ApplicationAdapter implements InputProcessor {
     private Skin skin;
     private boolean gameStarted = false;
     private Group selectScreen;
+    private final InputAdapter inputHandler = new InputAdapter() {
+        @Override
+        public boolean touchUp(int screenX, int screenY, int pointer, int button) {
+            if (gameStarted) {
+                Vector3 touchPos = new Vector3(screenX, screenY, 0);
+                camera.unproject(touchPos);
+                Vector2 touch = new Vector2(touchPos.x, touchPos.y);
+                Card selectedCard = table.lookCard(touch);
+                if (selectedCard != null) {
+                    //System.out.println(selectedCard.getName());
+                    cardImage.setDrawable(new SpriteDrawable(new Sprite(selectedCard.getImage())));
+                    cardName.setText(selectedCard.getName());
+                    cardDescription.setText(selectedCard.getDescription());
+                    if (selectedCard instanceof PlayableCard)
+                        cost.setText(((PlayableCard) selectedCard).getPrice());
+                    else
+                        cost.setText("");
+                    if (selectedCard instanceof UnitCard)
+                        attack.setText(((UnitCard) selectedCard).getAttack());
+                    else
+                        attack.setText("");
+                    if (selectedCard instanceof IAlive)
+                        health.setText(((IAlive) selectedCard).getHealth());
+                    else
+                        health.setText("");
+
+                }
+                resource1.setText(String.valueOf(table.getPlayer1Money()));
+                resource2.setText(String.valueOf(table.getPlayer2Money()));
+                //System.out.println(String.valueOf(touch.x) + " "+ String.valueOf(touch.y));
+            }
+            return false;
+        }
+    };
 
     @Override
     public void create() {
@@ -61,7 +93,7 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         extendViewport = new FitViewport(1920, 1080);
         stage = new Stage(extendViewport, batch);
         InputMultiplexer inputMultiplexer = new InputMultiplexer();
-        inputMultiplexer.addProcessor(this);
+        inputMultiplexer.addProcessor(inputHandler);
         inputMultiplexer.addProcessor(stage);
         Gdx.input.setInputProcessor(inputMultiplexer);
         //Label.LabelStyle style = new Label.LabelStyle();
@@ -146,18 +178,6 @@ public class Main extends ApplicationAdapter implements InputProcessor {
         stage.dispose();
     }
 
-    public void youLoose() {
-        winScreen.setText("YOU LOST");
-    }
-    public void youWin() {
-        winScreen.setText("YOU WON");
-    }
-    public void set1Resource(int res) {
-        resource1.setText(res);
-    }
-    public void set2Resource(int res) {
-        resource2.setText(res);
-    }
     public void leaderSelected(Leader leader1, Leader leader2) {
         selectScreen.setVisible(false);
 
@@ -285,76 +305,15 @@ public class Main extends ApplicationAdapter implements InputProcessor {
     }
 
     @Override
-    public boolean keyDown(int keycode) {
-        return false;
+    public void onResourceChanged(int player, int amount) {
+        (player == 1 ? resource1 : resource2).setText(String.valueOf(amount));
     }
 
     @Override
-    public boolean keyUp(int keycode) {
-        return false;
-    }
-
-    @Override
-    public boolean keyTyped(char character) {
-        return false;
-    }
-
-    @Override
-    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-        return false;
-    }
-
-    @Override
-    public boolean touchUp(int screenX, int screenY, int pointer, int button) {
-        if (gameStarted) {
-            Vector3 touchPos = new Vector3(screenX, screenY, 0);
-            camera.unproject(touchPos);
-            Vector2 touch = new Vector2(touchPos.x, touchPos.y);
-            Card selectedCard = table.lookCard(touch);
-            if (selectedCard != null) {
-                //System.out.println(selectedCard.getName());
-                cardImage.setDrawable(new SpriteDrawable(new Sprite(selectedCard.getImage())));
-                cardName.setText(selectedCard.getName());
-                cardDescription.setText(selectedCard.getDescription());
-                if (selectedCard instanceof PlayableCard)
-                    cost.setText(((PlayableCard) selectedCard).getPrice());
-                else
-                    cost.setText("");
-                if (selectedCard instanceof UnitCard)
-                    attack.setText(((UnitCard) selectedCard).getAttack());
-                else
-                    attack.setText("");
-                if (selectedCard instanceof IAlive)
-                    health.setText(((IAlive) selectedCard).getHealth());
-                else
-                    health.setText("");
-
-            }
-            resource1.setText(String.valueOf(table.getPlayer1Money()));
-            resource2.setText(String.valueOf(table.getPlayer2Money()));
-            //System.out.println(String.valueOf(touch.x) + " "+ String.valueOf(touch.y));
-        }
-        return false;
-
-    }
-
-    @Override
-    public boolean touchCancelled(int screenX, int screenY, int pointer, int button) {
-        return false;
-    }
-
-    @Override
-    public boolean touchDragged(int screenX, int screenY, int pointer) {
-        return false;
-    }
-
-    @Override
-    public boolean mouseMoved(int screenX, int screenY) {
-        return false;
-    }
-
-    @Override
-    public boolean scrolled(float amountX, float amountY) {
-        return false;
+    public void onGameEnd(boolean won) {
+        if (won)
+            winScreen.setText("YOU WON");
+        else
+            winScreen.setText("YOU LOST");
     }
 }

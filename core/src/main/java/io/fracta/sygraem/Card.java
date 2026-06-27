@@ -6,13 +6,13 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.math.Vector2;
+import io.fracta.sygraem.utility.TextureUtils;
 
 public abstract class Card {
     private final String name;
     private final String description;
     private final Table.Fractions fraction;
     private final Texture image;
-    private final static Texture back = new Texture("cardFront.png");
     private final Vector2 position = new Vector2(0,0);
     private final Rectangle bounds = new Rectangle();
     private Vector2 newPosition = new Vector2(0,0);
@@ -23,7 +23,7 @@ public abstract class Card {
         this.name = name;
         this.description = description;
         this.fraction = fraction;
-        this.image = combineTextures(back,new Texture(image));
+        this.image = TextureUtils.combineTextures(new Texture("cardFront.png"),new Texture(image));
         bounds.setSize(90, 120);
     }
 
@@ -52,34 +52,9 @@ public abstract class Card {
     }
     public void dispose() {
         image.dispose();
-        back.dispose();
     }
     public String getName() {
         return name;
-    }
-    public static Texture combineTextures(Texture texture1, Texture texture2) {
-        texture1.getTextureData().prepare();
-        Pixmap pixmap1 = texture1.getTextureData().consumePixmap();
-
-        texture2.getTextureData().prepare();
-        Pixmap pixmap2 = texture2.getTextureData().consumePixmap();
-        pixmap1.drawPixmap(pixmap2, 0, 0);
-        pixmap1.drawPixmap(
-            pixmap2,
-            0, 0,
-            pixmap2.getWidth(), pixmap2.getHeight(),
-            0, 0,
-            700,
-            933
-        );
-        texture1.getTextureData().prepare();
-        pixmap1.drawPixmap(texture1.getTextureData().consumePixmap(), 0, 0);
-        Texture textureResult = new Texture(pixmap1);
-
-        pixmap1.dispose();
-        pixmap2.dispose();
-
-        return textureResult;
     }
     public Texture getImage() {
         return image;

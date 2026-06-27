@@ -46,7 +46,5 @@ public abstract class Leader extends Card implements IAlive {
             canUseAction = false;
         }
     }
-    public void leaderAction(CardRow row) {
-
-    }
+    public abstract void leaderAction(CardRow row);
 }

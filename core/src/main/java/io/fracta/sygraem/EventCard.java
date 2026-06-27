@@ -1,5 +1,7 @@
 package io.fracta.sygraem;
 
+import java.util.Random;
+
 public abstract class EventCard extends PlayableCard{
 
     //private boolean isNegative;
@@ -7,6 +9,19 @@ public abstract class EventCard extends PlayableCard{
         super(name, description, fraction, image, price);
     }
 
+    @Override public CardRow selectAIRow(Board self, Board opponent) {
+        return new Random().nextBoolean() ? opponent.getFirstRow() : opponent.getSecondRow();
+    }
+    @Override
+    protected void onRowAssigned(CardRow row) {
+        if (row instanceof UnitRow)
+            ((UnitRow)row).setEventCard(this);
+        else
+            super.onRowAssigned(row);
+    }
+    @Override public boolean canBePlacedOn(CardRow row, Board owner, Board opponent) {
+        return opponent.hasRow(row) && row instanceof UnitRow;
+    }
     /*@Override
     public void setRow(CardRow row) {
         if (row instanceof UnitRow) {
