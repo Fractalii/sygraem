@@ -34,7 +34,7 @@ public class CardRow {
         }
     }
     public void renderCards(Batch batch) {
-        cards.forEach(card -> card.render(batch));
+        getCards().forEach(card -> card.render(batch));
     }
 
     /*public void setPosition(Vector2 position) {

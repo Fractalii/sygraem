@@ -129,14 +129,12 @@ public class Table {
         inputBlocked = false;
     }
     public void Simulate() {
-        if (round == 5)
-            player2.getLeader().preAction(player2.getSecondRow());
         new Thread(new Runnable() {
             public void run() {
-                ai.takeTurn(player2, player1);
+                ai.takeTurn(player2, player1, round);
                 Random random = new Random();
-                int player = random.nextInt(2);
-                if (player == 0) {
+                boolean player = random.nextBoolean();
+                if (player) {
                     player1.Simulate1(player2);
                     player2.Simulate1(player1);
                     player2.Simulate23(player1);
@@ -149,12 +147,8 @@ public class Table {
                     player2.Simulate23(player1);
                 }
 
-                if (player2.getLeader().getMoney() > player2.getHand().getCount()) {
-                    player2.turnEndCards();
-                }
-                else {
-                    player2.turnEndMoney();
-                }
+                ai.onRoundEnded(player2);
+
                 main.onResourceChanged(1, player1.getLeader().getMoney());
                 main.onResourceChanged(2, player2.getLeader().getMoney());
 

@@ -17,7 +17,7 @@ public class ZeNecromancer extends Leader {
         for (PlayableCard card: freeCards) {
             if (card instanceof UnitCard) {
                 ((UnitCard) card).getDamage(((UnitCard) card).getMaxHealth() / 2);
-                card.setRow(row.getBoard().getSecondRow());
+                card.setRow(row);
                 counter += 1;
                 if (counter >= 3)
                     break;
